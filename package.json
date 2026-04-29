@@ -10,9 +10,11 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "generate-assets": "tsx scripts/generate-assets.ts",
-    "fetch-pokemon": "tsx scripts/fetch-pokemon-data.ts"
+    "fetch-pokemon": "tsx scripts/fetch-pokemon-data.ts",
+    "download-sprites": "tsx scripts/download-sprites.ts"
   },
   "devDependencies": {
+    "@types/node": "^25.6.0",
     "@vitest/coverage-v8": "^4.1.5",
     "@vitest/ui": "^4.1.5",
     "canvas": "^3.2.3",

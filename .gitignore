@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Sprites descargados (assets generados, ~20MB)
+public/assets/sprites/pokemon/
+public/assets/sprites/icons/
