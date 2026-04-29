@@ -6,7 +6,8 @@ export class BootScene extends Phaser.Scene {
   }
 
   preload(): void {
-    // assets se cargarán en futuras tareas
+    this.load.image('tileset-vallecas', 'assets/tilesets/vallecas.png')
+    this.load.image('player', 'assets/sprites/player.png')
   }
 
   create(): void {
