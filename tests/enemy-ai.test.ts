@@ -1,10 +1,10 @@
 import { describe, it, expect, vi } from 'vitest'
 import { selectEnemyMove } from '../src/battle/EnemyAI'
-import { MoveData } from '../src/data/moves'
+import { MoveData } from '../src/data/pokemon-moves'
 
 const makeMoves = (n: number): MoveData[] =>
   Array.from({ length: n }, (_, i) => ({
-    id: i + 1, name: `Move${i}`, power: 40, accuracy: 100, type: 'directo' as const, pp: 10,
+    id: i + 1, name: `Move${i}`, power: 40, accuracy: 100, type: 'normal' as const, pp: 10,
   }))
 
 describe('selectEnemyMove', () => {

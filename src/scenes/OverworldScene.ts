@@ -3,10 +3,11 @@ import { VallecasMap } from '../map/VallecasMap'
 import { PlayerController } from '../player/PlayerController'
 import { WildEncounter } from '../WildEncounter'
 import { VALLECAS_ENCOUNTERS } from '../data/encounter-tables'
-import { Pokemon } from '../Pokemon'
-import { SPECIES } from '../data/species'
+import { SPECIES } from '../data/pokemon-species'
 import { VALLECAS_TRAINERS, canTrainerSee } from '../npc/TrainerNPC'
-import { defeatedTrainers } from '../state/GameState'
+import { defeatedTrainers, getPlayerPokemon, healPlayerPokemon } from '../state/GameState'
+import { ATENEO } from '../data/locations'
+import { Pokemon } from '../Pokemon'
 
 export class OverworldScene extends Phaser.Scene {
   private playerSprite!: Phaser.GameObjects.Image
@@ -21,6 +22,7 @@ export class OverworldScene extends Phaser.Scene {
   private canMove = true
   private grassSet!: Set<string>
   private readonly wildEncounter = new WildEncounter(0.15)
+  private hudTxt!: Phaser.GameObjects.Text
 
   constructor() {
     super({ key: 'OverworldScene' })
@@ -83,9 +85,23 @@ export class OverworldScene extends Phaser.Scene {
       right: this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.D),
     }
 
+    this.add.rectangle(
+      ATENEO.col * tileSize + tileSize / 2,
+      ATENEO.row * tileSize + tileSize / 2,
+      tileSize - 1,
+      tileSize - 1,
+      0xcc2222,
+    ).setDepth(1)
+
+    this.hudTxt = this.add.text(10, 10, '', { fontSize: '12px', color: '#ffffff', backgroundColor: '#000000' })
+      .setDepth(10)
+      .setScrollFactor(0)
+      .setVisible(false)
+
     const mapWidth = VallecasMap.COLS * tileSize
     const mapHeight = VallecasMap.ROWS * tileSize
     this.cameras.main.setBounds(0, 0, mapWidth, mapHeight)
+    this.cameras.main.setZoom(2.5)
     this.cameras.main.startFollow(this.playerSprite, true, 0.1, 0.1)
   }
 
@@ -113,15 +129,21 @@ export class OverworldScene extends Phaser.Scene {
     this.canMove = false
     this.time.delayedCall(150, () => { this.canMove = true })
 
+    if (tileX === ATENEO.col && tileY === ATENEO.row) {
+      healPlayerPokemon()
+      this.hudTxt.setText('¡Bienvenido al Ateneo! Tu equipo ha sido curado.').setVisible(true)
+      this.time.delayedCall(2000, () => { this.hudTxt.setVisible(false) })
+      return
+    }
+
     const spottingTrainer = VALLECAS_TRAINERS.find(
       t => !defeatedTrainers.has(t.id) && canTrainerSee(t, tileX, tileY),
     )
     if (spottingTrainer) {
       const trainerPokemon = new Pokemon(SPECIES[spottingTrainer.speciesId], spottingTrainer.level)
-      const starter = new Pokemon(SPECIES[1], 5)
       this.scene.start('BattleScene', {
         enemy: trainerPokemon,
-        player: starter,
+        player: getPlayerPokemon(),
         trainerId: spottingTrainer.id,
         trainerName: spottingTrainer.name,
       })
@@ -130,8 +152,7 @@ export class OverworldScene extends Phaser.Scene {
 
     if (this.grassSet.has(`${tileX},${tileY}`) && this.wildEncounter.shouldEncounter()) {
       const wild = this.wildEncounter.generate(VALLECAS_ENCOUNTERS)
-      const starter = new Pokemon(SPECIES[1], 5)
-      this.scene.start('BattleScene', { enemy: wild, player: starter })
+      this.scene.start('BattleScene', { enemy: wild, player: getPlayerPokemon() })
     }
   }
 }

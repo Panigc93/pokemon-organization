@@ -1,5 +1,5 @@
 import { Pokemon } from './Pokemon'
-import { SPECIES } from './data/species'
+import { SPECIES } from './data/pokemon-species'
 
 export interface EncounterTable {
   speciesId: number

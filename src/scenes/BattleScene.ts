@@ -1,10 +1,11 @@
 import Phaser from 'phaser'
 import { Pokemon } from '../Pokemon'
 import { BattleEngine } from '../BattleEngine'
-import { MoveData } from '../data/moves'
-import { SPECIES } from '../data/species'
+import { MoveData } from '../data/pokemon-moves'
+import { SPECIES } from '../data/pokemon-species'
 import { computeHpBar } from '../ui/BattleUI'
 import { selectEnemyMove } from '../battle/EnemyAI'
+import { getPlayerPokemon } from '../state/GameState'
 
 const HP_BAR_W = 150
 const HP_BAR_H = 10
@@ -23,6 +24,10 @@ export class BattleScene extends Phaser.Scene {
   private playerHpTxt!: Phaser.GameObjects.Text
   private messageTxt!: Phaser.GameObjects.Text
   private moveBtnBgs: Phaser.GameObjects.Rectangle[] = []
+  private enemyPanel!: Phaser.GameObjects.Rectangle
+  private playerPanel!: Phaser.GameObjects.Rectangle
+  private enemyHitFlash!: Phaser.GameObjects.Rectangle
+  private playerHitFlash!: Phaser.GameObjects.Rectangle
 
   constructor() {
     super({ key: 'BattleScene' })
@@ -31,7 +36,7 @@ export class BattleScene extends Phaser.Scene {
   private trainerId?: number
 
   init(data: { enemy?: Pokemon; player?: Pokemon; trainerId?: number; trainerName?: string }): void {
-    this.playerPokemon = data.player ?? new Pokemon(SPECIES[1], 5)
+    this.playerPokemon = data.player ?? getPlayerPokemon()
     this.enemyPokemon = data.enemy ?? new Pokemon(SPECIES[4], 5)
     this.trainerId = data.trainerId
     this.battleState = 'SELECTING'
@@ -40,8 +45,11 @@ export class BattleScene extends Phaser.Scene {
 
   create(): void {
     this.add.rectangle(400, 300, 800, 600, 0x111122).setOrigin(0.5)
-    this.add.rectangle(400, 150, 500, 200, 0x222233).setOrigin(0.5)
-    this.add.rectangle(400, 420, 500, 200, 0x222233).setOrigin(0.5)
+    this.enemyPanel  = this.add.rectangle(400, 150, 500, 200, 0x222233).setOrigin(0.5)
+    this.playerPanel = this.add.rectangle(400, 420, 500, 200, 0x222233).setOrigin(0.5)
+
+    this.enemyHitFlash  = this.add.rectangle(400, 150, 500, 200, 0xffffff).setOrigin(0.5).setAlpha(0).setDepth(5)
+    this.playerHitFlash = this.add.rectangle(400, 420, 500, 200, 0xffffff).setOrigin(0.5).setAlpha(0).setDepth(5)
 
     this.add.text(552, 60, 'RIVAL', { fontSize: '12px', color: '#aaaaaa' })
     this.add.text(552, 75, `${this.enemyPokemon.name}  Nv.${this.enemyPokemon.level}`, {
@@ -109,10 +117,30 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
+  private flashHit(flash: Phaser.GameObjects.Rectangle): void {
+    flash.setAlpha(0.7)
+    this.tweens.add({ targets: flash, alpha: 0, duration: 300, ease: 'Linear' })
+  }
+
+  private shakePanel(panel: Phaser.GameObjects.Rectangle): void {
+    const ox = panel.x
+    this.tweens.add({
+      targets: panel,
+      x: ox + 8,
+      duration: 60,
+      yoyo: true,
+      repeat: 2,
+      ease: 'Linear',
+      onComplete: () => { panel.x = ox },
+    })
+  }
+
   private doPlayerTurn(move: MoveData, next: () => void): void {
     const result = BattleEngine.executeTurn(this.playerPokemon, this.enemyPokemon, move)
     const dmgText = result.damage > 0 ? ` Hace ${result.damage} daño.` : ''
     this.messageTxt.setText(`${this.playerPokemon.name} usa ${move.name}!${dmgText}`)
+    this.shakePanel(this.playerPanel)
+    if (result.damage > 0) this.flashHit(this.enemyHitFlash)
     this.refreshEnemyHp()
     if (result.defenderFainted) {
       this.time.delayedCall(1500, () => {
@@ -128,6 +156,8 @@ export class BattleScene extends Phaser.Scene {
     const result = BattleEngine.executeTurn(this.enemyPokemon, this.playerPokemon, move)
     const dmgText = result.damage > 0 ? ` Hace ${result.damage} daño.` : ''
     this.messageTxt.setText(`${this.enemyPokemon.name} usa ${move.name}!${dmgText}`)
+    this.shakePanel(this.enemyPanel)
+    if (result.damage > 0) this.flashHit(this.playerHitFlash)
     this.refreshPlayerHp()
     if (result.defenderFainted) {
       this.time.delayedCall(1500, () => {

@@ -1,5 +1,5 @@
-import { SpeciesData, BaseStats } from './data/species'
-import { MoveData, MOVES } from './data/moves'
+import { SpeciesData, BaseStats } from './data/pokemon-species'
+import { MoveData, MOVES } from './data/pokemon-moves'
 
 export interface ComputedStats {
   maxHp: number

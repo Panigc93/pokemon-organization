@@ -1,4 +1,4 @@
-import { SPECIES } from './data/species'
+import { SPECIES } from './data/pokemon-species'
 import { Pokemon } from './Pokemon'
 
 export interface SaveData {

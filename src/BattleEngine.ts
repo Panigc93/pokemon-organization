@@ -1,5 +1,5 @@
 import { Pokemon } from './Pokemon'
-import { MoveData } from './data/moves'
+import { MoveData } from './data/pokemon-moves'
 
 export type TurnResult = {
   attackerName: string

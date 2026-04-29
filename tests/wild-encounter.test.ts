@@ -35,7 +35,7 @@ describe('WildEncounter', () => {
       vi.spyOn(Math, 'random').mockReturnValue(0)
       const we = new WildEncounter()
       const pokemon = we.generate(TABLE)
-      expect(pokemon.name).toBe('Panfletero')
+      expect(pokemon.name).toBe('Bulbasaur')
       vi.restoreAllMocks()
     })
 

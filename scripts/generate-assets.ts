@@ -37,18 +37,13 @@ function makeTileset(tileSize = 16, cols = 8, rows = 4) {
 }
 
 function makePlayerSprite() {
-  const frameW = 16
-  const frameH = 16
-  const frames = 4
-  const canvas = createCanvas(frameW * frames, frameH)
+  const size = 16
+  const canvas = createCanvas(size, size)
   const ctx = canvas.getContext('2d')
-  for (let i = 0; i < frames; i++) {
-    const x = i * frameW
-    ctx.fillStyle = '#cc4444'
-    ctx.fillRect(x + 4, 2, 8, 12)
-    ctx.fillStyle = '#ffcc99'
-    ctx.fillRect(x + 5, 0, 6, 6)
-  }
+  ctx.fillStyle = '#cc4444'
+  ctx.fillRect(4, 2, 8, 12)
+  ctx.fillStyle = '#ffcc99'
+  ctx.fillRect(5, 0, 6, 6)
   return canvas
 }
 
