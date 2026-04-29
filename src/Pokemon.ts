@@ -13,17 +13,20 @@ export class Pokemon {
   readonly level: number
   readonly stats: ComputedStats
   readonly moves: MoveData[]
-  currentHp: number
+  private _currentHp: number
 
   constructor(species: SpeciesData, level: number) {
     this.name = species.name
     this.level = level
     this.stats = Pokemon.computeStats(species.baseStats, level)
-    this.currentHp = this.stats.maxHp
+    this._currentHp = this.stats.maxHp
     this.moves = species.moveIds
       .slice(0, 4)
-      .map(id => MOVES[id])
-      .filter(Boolean)
+      .map(id => {
+        const move = MOVES[id]
+        if (!move) throw new Error(`Move id ${id} not found for species ${species.name}`)
+        return move
+      })
   }
 
   private static computeStats(base: BaseStats, level: number): ComputedStats {
@@ -36,18 +39,22 @@ export class Pokemon {
   }
 
   takeDamage(amount: number): void {
-    this.currentHp = Math.max(0, this.currentHp - amount)
+    this._currentHp = Math.max(0, this._currentHp - amount)
   }
 
   heal(amount: number): void {
-    this.currentHp = Math.min(this.stats.maxHp, this.currentHp + amount)
+    this._currentHp = Math.min(this.stats.maxHp, this._currentHp + amount)
   }
 
   isAlive(): boolean {
-    return this.currentHp > 0
+    return this._currentHp > 0
+  }
+
+  get currentHp(): number {
+    return this._currentHp
   }
 
   get hpRatio(): number {
-    return this.currentHp / this.stats.maxHp
+    return this._currentHp / this.stats.maxHp
   }
 }
