@@ -7,14 +7,18 @@ const OUT = path.resolve('public/assets/sprites')
 
 async function downloadFile(url: string, dest: string): Promise<void> {
   if (fs.existsSync(dest)) return
-  const res = await fetch(url)
-  if (!res.ok) {
-    console.warn(`  SKIP ${url} (${res.status})`)
-    return
+  try {
+    const res = await fetch(url)
+    if (!res.ok) {
+      console.warn(`  SKIP ${url} (${res.status})`)
+      return
+    }
+    const buf = Buffer.from(await res.arrayBuffer())
+    fs.mkdirSync(path.dirname(dest), { recursive: true })
+    fs.writeFileSync(dest, buf)
+  } catch (err) {
+    console.warn(`  ERROR ${url} (${err instanceof Error ? err.message : 'unknown'})`)
   }
-  const buf = Buffer.from(await res.arrayBuffer())
-  fs.mkdirSync(path.dirname(dest), { recursive: true })
-  fs.writeFileSync(dest, buf)
 }
 
 async function downloadBatch(
@@ -22,7 +26,7 @@ async function downloadBatch(
   concurrency = 15,
 ): Promise<void> {
   for (let i = 0; i < tasks.length; i += concurrency) {
-    await Promise.all(tasks.slice(i, i + concurrency).map(t => downloadFile(t.url, t.dest)))
+    await Promise.allSettled(tasks.slice(i, i + concurrency).map(t => downloadFile(t.url, t.dest)))
     const done = Math.min(i + concurrency, tasks.length)
     process.stdout.write(`\r  ${done}/${tasks.length} sprites`)
   }
