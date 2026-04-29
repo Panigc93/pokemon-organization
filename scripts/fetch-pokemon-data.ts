@@ -10,6 +10,7 @@ async function gqlQuery(query: string): Promise<unknown> {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ query }),
   })
+  if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`)
   const json = await res.json() as { data?: unknown; errors?: unknown }
   if (json.errors) throw new Error(JSON.stringify(json.errors))
   return json.data
