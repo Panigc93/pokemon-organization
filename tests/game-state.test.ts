@@ -6,7 +6,7 @@ beforeEach(() => {
 })
 
 describe('getPlayerPokemon', () => {
-  it('crea un Panfletero nivel 5 la primera vez', () => {
+  it('crea un Bulbasaur nivel 5 la primera vez', () => {
     const p = getPlayerPokemon()
     expect(p.name).toBe('Bulbasaur')
     expect(p.level).toBe(5)

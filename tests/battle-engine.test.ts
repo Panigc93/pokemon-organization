@@ -34,7 +34,7 @@ describe('BattleEngine', () => {
     it('calcula daño correcto con fórmula Gen 1', () => {
       // atk Bulbasaur lv10 = floor(2*49*10/100)+5 = 14
       // def Ivysaur lv10  = floor(2*63*10/100)+5 = 17
-      // tackle power=40: floor((6*40*14)/17/50)+2 = floor(3360/850)+2 = 3+2 = 5
+      // tackle power=40: floor(6*40*14/17/50)+2 = floor(3.95)+2 = 3+2 = 5
       const a = attacker()
       const d = defender()
       expect(BattleEngine.calculateDamage(a, d, MOVES[33])).toBe(5)
