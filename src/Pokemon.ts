@@ -13,6 +13,8 @@ export class Pokemon {
   readonly level: number
   readonly stats: ComputedStats
   readonly moves: MoveData[]
+  readonly id: number
+  readonly sprite: string
   private _currentHp: number
 
   constructor(species: SpeciesData, level: number) {
@@ -27,6 +29,8 @@ export class Pokemon {
         if (!move) throw new Error(`Move id ${id} not found for species ${species.name}`)
         return move
       })
+    this.id = species.id
+    this.sprite = species.sprite
   }
 
   private static computeStats(base: BaseStats, level: number): ComputedStats {

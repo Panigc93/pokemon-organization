@@ -29,6 +29,16 @@ describe('Pokemon', () => {
       const p = bulbasaur()
       expect(p.stats.attack).toBe(9)
     })
+
+    it('tiene id de especie', () => {
+      const p = new Pokemon(SPECIES[1], 5)
+      expect(p.id).toBe(1)
+    })
+
+    it('tiene ruta de sprite', () => {
+      const p = new Pokemon(SPECIES[1], 5)
+      expect(p.sprite).toBe('assets/sprites/pokemon/1.png')
+    })
   })
 
   describe('takeDamage', () => {
