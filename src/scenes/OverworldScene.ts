@@ -1,6 +1,10 @@
 import Phaser from 'phaser'
 import { VallecasMap } from '../map/VallecasMap'
 import { PlayerController } from '../player/PlayerController'
+import { WildEncounter } from '../WildEncounter'
+import { VALLECAS_ENCOUNTERS } from '../data/encounter-tables'
+import { Pokemon } from '../Pokemon'
+import { SPECIES } from '../data/species'
 
 export class OverworldScene extends Phaser.Scene {
   private playerSprite!: Phaser.GameObjects.Image
@@ -13,6 +17,8 @@ export class OverworldScene extends Phaser.Scene {
     right: Phaser.Input.Keyboard.Key
   }
   private canMove = true
+  private grassSet!: Set<string>
+  private readonly wildEncounter = new WildEncounter(0.15)
 
   constructor() {
     super({ key: 'OverworldScene' })
@@ -22,6 +28,10 @@ export class OverworldScene extends Phaser.Scene {
     const tileSize = VallecasMap.TILE_SIZE
     const mapData = VallecasMap.generate()
     const colors = [0x4a7c59, 0x6b9e7e, 0x8b7355, 0xc4a882, 0x555555, 0x888888, 0x2244aa, 0x44aacc]
+
+    this.grassSet = new Set(
+      VallecasMap.getGrassZones(mapData).map(({ col, row }) => `${col},${row}`),
+    )
 
     for (let row = 0; row < VallecasMap.ROWS; row++) {
       for (let col = 0; col < VallecasMap.COLS; col++) {
@@ -72,7 +82,6 @@ export class OverworldScene extends Phaser.Scene {
     else if (Phaser.Input.Keyboard.JustDown(this.cursors.right) || Phaser.Input.Keyboard.JustDown(this.wasd.right)) dx = 1
 
     if (dx === 0 && dy === 0) return
-
     if (!this.player.move(dx, dy)) return
 
     const { tileX, tileY } = this.player.getPosition()
@@ -83,5 +92,11 @@ export class OverworldScene extends Phaser.Scene {
 
     this.canMove = false
     this.time.delayedCall(150, () => { this.canMove = true })
+
+    if (this.grassSet.has(`${tileX},${tileY}`) && this.wildEncounter.shouldEncounter()) {
+      const wild = this.wildEncounter.generate(VALLECAS_ENCOUNTERS)
+      const starter = new Pokemon(SPECIES[1], 5)
+      this.scene.start('BattleScene', { enemy: wild, player: starter })
+    }
   }
 }
