@@ -70,8 +70,9 @@ export class SaveSystem {
       if (!species) throw new Error(`Species ${speciesId} not found in save`)
       const pokemon = new Pokemon(species, level)
       if (currentHp >= 0) {
-        // Ajusta HP al valor guardado
-        const diff = pokemon.currentHp - currentHp
+        // Ajusta HP al valor guardado, clampea al maxHp
+        const clampedHp = Math.min(currentHp, pokemon.stats.maxHp)
+        const diff = pokemon.currentHp - clampedHp
         if (diff > 0) pokemon.takeDamage(diff)
       }
       return pokemon
