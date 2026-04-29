@@ -5,6 +5,8 @@ import { WildEncounter } from '../WildEncounter'
 import { VALLECAS_ENCOUNTERS } from '../data/encounter-tables'
 import { Pokemon } from '../Pokemon'
 import { SPECIES } from '../data/species'
+import { VALLECAS_TRAINERS, canTrainerSee } from '../npc/TrainerNPC'
+import { defeatedTrainers } from '../state/GameState'
 
 export class OverworldScene extends Phaser.Scene {
   private playerSprite!: Phaser.GameObjects.Image
@@ -22,6 +24,12 @@ export class OverworldScene extends Phaser.Scene {
 
   constructor() {
     super({ key: 'OverworldScene' })
+  }
+
+  init(data: { defeatedTrainerId?: number }): void {
+    if (data.defeatedTrainerId !== undefined) {
+      defeatedTrainers.add(data.defeatedTrainerId)
+    }
   }
 
   create(): void {
@@ -46,6 +54,18 @@ export class OverworldScene extends Phaser.Scene {
       }
     }
 
+    for (const trainer of VALLECAS_TRAINERS) {
+      if (!defeatedTrainers.has(trainer.id)) {
+        this.add.rectangle(
+          trainer.tileX * tileSize + tileSize / 2,
+          trainer.tileY * tileSize + tileSize / 2,
+          tileSize - 2,
+          tileSize - 2,
+          0x1144cc,
+        ).setDepth(1)
+      }
+    }
+
     this.player = new PlayerController(2, 2, VallecasMap.COLS, VallecasMap.ROWS)
     const { tileX, tileY } = this.player.getPosition()
     this.playerSprite = this.add.image(
@@ -53,7 +73,7 @@ export class OverworldScene extends Phaser.Scene {
       tileY * tileSize + tileSize / 2,
       'player',
     )
-    this.playerSprite.setDepth(1)
+    this.playerSprite.setDepth(2)
 
     this.cursors = this.input.keyboard!.createCursorKeys()
     this.wasd = {
@@ -92,6 +112,21 @@ export class OverworldScene extends Phaser.Scene {
 
     this.canMove = false
     this.time.delayedCall(150, () => { this.canMove = true })
+
+    const spottingTrainer = VALLECAS_TRAINERS.find(
+      t => !defeatedTrainers.has(t.id) && canTrainerSee(t, tileX, tileY),
+    )
+    if (spottingTrainer) {
+      const trainerPokemon = new Pokemon(SPECIES[spottingTrainer.speciesId], spottingTrainer.level)
+      const starter = new Pokemon(SPECIES[1], 5)
+      this.scene.start('BattleScene', {
+        enemy: trainerPokemon,
+        player: starter,
+        trainerId: spottingTrainer.id,
+        trainerName: spottingTrainer.name,
+      })
+      return
+    }
 
     if (this.grassSet.has(`${tileX},${tileY}`) && this.wildEncounter.shouldEncounter()) {
       const wild = this.wildEncounter.generate(VALLECAS_ENCOUNTERS)

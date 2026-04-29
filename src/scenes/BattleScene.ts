@@ -28,9 +28,12 @@ export class BattleScene extends Phaser.Scene {
     super({ key: 'BattleScene' })
   }
 
-  init(data: { enemy?: Pokemon; player?: Pokemon }): void {
+  private trainerId?: number
+
+  init(data: { enemy?: Pokemon; player?: Pokemon; trainerId?: number; trainerName?: string }): void {
     this.playerPokemon = data.player ?? new Pokemon(SPECIES[1], 5)
     this.enemyPokemon = data.enemy ?? new Pokemon(SPECIES[4], 5)
+    this.trainerId = data.trainerId
     this.battleState = 'SELECTING'
     this.moveBtnBgs = []
   }
@@ -138,6 +141,6 @@ export class BattleScene extends Phaser.Scene {
 
   private endBattle(): void {
     this.battleState = 'ENDED'
-    this.scene.start('OverworldScene')
+    this.scene.start('OverworldScene', { defeatedTrainerId: this.trainerId })
   }
 }
