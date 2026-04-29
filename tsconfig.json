@@ -5,8 +5,7 @@
     "moduleResolution": "bundler",
     "strict": true,
     "noEmit": true,
-    "types": ["vitest/globals", "vite/client"],
-    "allowImportingTsExtensions": true
+    "types": ["vitest/globals"]
   },
   "include": ["src", "tests"]
 }
