@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "generate-assets": "tsx scripts/generate-assets.ts"
+    "generate-assets": "tsx scripts/generate-assets.ts",
+    "fetch-pokemon": "tsx scripts/fetch-pokemon-data.ts"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^4.1.5",
