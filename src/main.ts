@@ -2,6 +2,9 @@ import Phaser from 'phaser'
 import { BootScene } from './scenes/BootScene'
 import { OverworldScene } from './scenes/OverworldScene'
 import { BattleScene } from './scenes/BattleScene'
+import { UIScene } from './scenes/UIScene'
+import { TestScene } from './scenes/TestScene'
+import { EditorScene } from './scenes/EditorScene'
 
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
@@ -12,7 +15,10 @@ const config: Phaser.Types.Core.GameConfig = {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [BootScene, OverworldScene, BattleScene],
+  scene: [BootScene, TestScene, EditorScene, OverworldScene, BattleScene, UIScene],
+  pixelArt: true,
+  roundPixels: true,
 }
 
-new Phaser.Game(config)
+const game = new Phaser.Game(config);
+(window as any).__phaserGame = game

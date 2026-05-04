@@ -1,4 +1,4 @@
-import { SpeciesData, BaseStats } from './data/pokemon-species'
+import { SpeciesData, BaseStats, PokemonType } from './data/pokemon-species'
 import { MoveData, MOVES } from './data/pokemon-moves'
 
 export interface ComputedStats {
@@ -15,6 +15,7 @@ export class Pokemon {
   readonly moves: MoveData[]
   readonly id: number
   readonly sprite: string
+  readonly types: PokemonType[]
   private _currentHp: number
 
   constructor(species: SpeciesData, level: number) {
@@ -31,6 +32,7 @@ export class Pokemon {
       })
     this.id = species.id
     this.sprite = species.sprite
+    this.types = species.types
   }
 
   private static computeStats(base: BaseStats, level: number): ComputedStats {

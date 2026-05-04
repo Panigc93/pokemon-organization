@@ -53,15 +53,15 @@ describe('computeHpBar', () => {
 
 describe('computeMoveButtons', () => {
   it('genera botones con nombre y PP', () => {
-    const btns = computeMoveButtons([{ name: 'Panfleto', pp: 20, maxPp: 20 }])
-    expect(btns[0].name).toBe('Panfleto')
+    const btns = computeMoveButtons([{ name: 'tackle', pp: 20, maxPp: 20 }])
+    expect(btns[0].name).toBe('tackle')
     expect(btns[0].pp).toBe(20)
     expect(btns[0].maxPp).toBe(20)
     expect(btns[0].disabled).toBe(false)
   })
 
   it('deshabilita movimientos con PP 0', () => {
-    const btns = computeMoveButtons([{ name: 'Panfleto', pp: 0, maxPp: 20 }])
+    const btns = computeMoveButtons([{ name: 'tackle', pp: 0, maxPp: 20 }])
     expect(btns[0].disabled).toBe(true)
   })
 

@@ -88,7 +88,7 @@ describe('SaveSystem', () => {
 
     it('reconstruye el equipo con HP dañado', () => {
       const team = SaveSystem.loadTeam([{ speciesId: 1, level: 5, currentHp: 10 }])
-      // Panfletero nivel 5 maxHp = 19
+      // Bulbasaur nivel 5 maxHp = 19
       // Queremos currentHp = 10 → takeDamage(19-10 = 9)
       expect(team[0].currentHp).toBe(10)
     })
