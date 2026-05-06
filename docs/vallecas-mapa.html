@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Mapa Vallecas — Pokémon Político</title>
+<style>
+  body { background:#1a1a2e; display:flex; flex-direction:column; align-items:center; padding:20px; font-family:monospace; color:white; }
+  h1 { margin-bottom:8px; font-size:18px; letter-spacing:2px; }
+  .wrap { display:flex; gap:20px; align-items:flex-start; }
+  canvas { image-rendering:pixelated; border:3px solid #444; }
+  .legend { background:#222; padding:12px; border-radius:6px; min-width:160px; }
+  .legend h3 { margin:0 0 8px; font-size:12px; color:#aaa; }
+  .item { display:flex; align-items:center; gap:6px; margin:4px 0; font-size:11px; }
+  .swatch { width:14px; height:14px; border:1px solid #555; flex-shrink:0; }
+  .note { font-size:10px; color:#888; margin-top:12px; max-width:160px; line-height:1.4; }
+</style>
+</head>
+<body>
+<h1>⚡ MAPA VALLECAS — POKÉMON POLÍTICO</h1>
+<div class="wrap">
+<canvas id="c" width="768" height="736"></canvas>
+<div class="legend">
+  <h3>LEYENDA</h3>
+  <div class="item"><div class="swatch" style="background:#6BBF47"></div> Hierba alta (batallas)</div>
+  <div class="item"><div class="swatch" style="background:#5C7A3E"></div> Valla perimetral</div>
+  <div class="item"><div class="swatch" style="background:#BEBEBE"></div> Calle / asfalto</div>
+  <div class="item"><div class="swatch" style="background:#D8D0C0"></div> Acera</div>
+  <div class="item"><div class="swatch" style="background:#C8B98A"></div> Plaza (adoquines)</div>
+  <div class="item"><div class="swatch" style="background:#E8904A"></div> IES / Colegio</div>
+  <div class="item"><div class="swatch" style="background:#7090A8"></div> Estadio (exterior)</div>
+  <div class="item"><div class="swatch" style="background:#48A840"></div> Campo de fútbol</div>
+  <div class="item"><div class="swatch" style="background:#C87040"></div> Mercado Municipal</div>
+  <div class="item"><div class="swatch" style="background:#E8C860"></div> Tu casa</div>
+  <div class="item"><div class="swatch" style="background:#E0D890"></div> Casa Emilio</div>
+  <div class="item"><div class="swatch" style="background:#D05030"></div> Casa desahuciada</div>
+  <div class="item"><div class="swatch" style="background:#A09060"></div> Bloques de pisos</div>
+  <div class="item"><div class="swatch" style="background:#3A8828"></div> Parque</div>
+  <div class="item"><div class="swatch" style="background:#4A9EC8"></div> Charca</div>
+  <div class="item"><div class="swatch" style="background:#1E5C18"></div> Árbol</div>
+  <div class="item"><div class="swatch" style="background:#5888A0"></div> Piscina</div>
+  <div class="note">Mapa 48×46 tiles<br>Cada cuadrado = 1 metatile GBA (16×16 px)</div>
+</div>
+</div>
+<script>
+const T = 16, W = 48, H = 46;
+const cv = document.getElementById('c');
+const cx = cv.getContext('2d');
+
+const COL = {
+  valla:       '#5C7A3E',
+  hierba:      '#6BBF47',
+  calle:       '#BEBEBE',
+  acera:       '#D8D0C0',
+  plaza:       '#C8B98A',
+  ies:         '#E8904A',
+  estadio:     '#7090A8',
+  campo:       '#48A840',
+  mercado:     '#C87040',
+  casa_jug:    '#E8C860',
+  casa_emi:    '#E0D890',
+  desahucio:   '#D05030',
+  edificio:    '#A09060',
+  parque:      '#3A8828',
+  agua:        '#4A9EC8',
+  arbol:       '#1E5C18',
+  piscina:     '#5888A0',
+};
+
+const m = Array.from({length:H}, () => Array(W).fill('acera'));
+
+function fill(x, y, w, h, c) {
+  for(let r=y; r<y+h && r<H; r++)
+    for(let col=x; col<x+w && col<W; col++)
+      m[r][col] = c;
+}
+
+// Valla perimetral
+fill(0, 0, W, 1, 'valla');
+fill(0, H-1, W, 1, 'valla');
+fill(0, 0, 1, H, 'valla');
+fill(W-1, 0, 1, H, 'valla');
+
+// Hierba alta (rows 1-4, sin el hueco de la calle norte cols 21-23)
+for(let r=1; r<=4; r++)
+  for(let c=1; c<=46; c++)
+    if(c<21 || c>23) m[r][c] = 'hierba';
+
+// Calle N-S principal (cols 21-23, de punta a punta)
+for(let r=1; r<=44; r++) fill(21, r, 3, 1, 'calle');
+
+// Calle E-O principal (rows 27-29)
+for(let c=1; c<=46; c++) fill(c, 27, 1, 3, 'calle');
+
+// -- ZONA NORTE IZQUIERDA --
+// IES / Colegio
+fill(2, 6, 11, 8, 'ies');
+
+// Bloques de pisos noroeste (dos columnas de bloques)
+fill(2, 15, 5, 5, 'edificio');
+fill(9, 15, 5, 5, 'edificio');
+fill(15, 15, 5, 5, 'edificio');
+fill(2, 21, 5, 5, 'edificio');
+fill(9, 21, 5, 5, 'edificio');
+fill(15, 21, 5, 5, 'edificio');
+
+// Casa del jugador
+fill(2, 11, 6, 4, 'casa_jug');
+
+// Casa de Emilio
+fill(10, 11, 6, 4, 'casa_emi');
+
+// -- ZONA NORTE DERECHA --
+// Polideportivo + piscina
+fill(25, 6, 14, 8, 'estadio');
+fill(32, 7, 5, 5, 'piscina');
+
+// Estadio de Vallecas (gran estructura derecha)
+fill(25, 14, 22, 18, 'estadio');
+fill(27, 16, 18, 13, 'campo');  // campo interior
+
+// -- ZONA CENTRO --
+// Mercado Municipal
+fill(2, 32, 12, 10, 'mercado');
+
+// Plaza central (adoquines) entre mercado y calle N-S
+fill(14, 27, 7, 13, 'plaza');
+// Extender plaza al norte para que sea más grande
+fill(14, 22, 7, 5, 'plaza');
+
+// -- ZONA SUR IZQUIERDA --
+// Casa desahuciada (destacada en rojo)
+fill(2, 42, 6, 5, 'desahucio');
+
+// Más bloques de pisos sur
+fill(9, 33, 5, 5, 'edificio');
+fill(15, 33, 5, 5, 'edificio');
+
+// -- PARQUE Y CHARCA --
+fill(1, 38, 20, 7, 'parque');
+// Charca (forma irregular)
+fill(4, 40, 9, 4, 'agua');
+m[40][4] = 'parque'; m[40][12] = 'parque';
+m[43][4] = 'parque'; m[43][11] = 'parque'; m[43][12] = 'parque';
+m[40][5] = 'parque'; // indent top-left
+
+// -- ZONA SUR DERECHA --
+fill(25, 33, 10, 7, 'edificio');
+fill(37, 33, 9, 7, 'edificio');
+fill(37, 41, 9, 4, 'edificio');
+// Depósitos/silos (3 círculos, los representa como tiles azul-gris)
+fill(26, 41, 3, 3, 'piscina');
+fill(30, 41, 3, 3, 'piscina');
+fill(34, 41, 3, 3, 'piscina');
+
+// -- ÁRBOLES --
+const trees = [
+  // Acera norte a lo largo
+  [5,5],[11,5],[17,5],[28,5],[34,5],[40,5],
+  // Alrededor del IES
+  [13,6],[13,13],[1,12],
+  // A lo largo de calle E-O (ambos lados, fila 26 y 30)
+  [5,26],[10,26],[17,26],[28,26],[34,26],[40,26],
+  [5,30],[10,30],[17,30],[28,30],[34,30],
+  // Plaza — árboles en esquinas + laterales
+  [14,22],[20,22],[14,34],[20,34],
+  [14,26],[20,26],[14,30],[20,30],
+  // Parque — dispersos
+  [2,38],[7,38],[13,38],[18,38],
+  [2,42],[15,42],[18,40],
+  // Aceras laterales
+  [1,17],[1,23],[1,33],[1,38],
+  [24,17],[24,23],[24,33],
+];
+trees.forEach(([c,r]) => { if(r>=0&&r<H&&c>=0&&c<W) m[r][c] = 'arbol'; });
+
+// === DIBUJAR ===
+for(let r=0; r<H; r++) {
+  for(let c=0; c<W; c++) {
+    cx.fillStyle = COL[m[r][c]] || '#fff';
+    cx.fillRect(c*T, r*T, T, T);
+  }
+}
+
+// Grid sutil
+cx.strokeStyle = 'rgba(0,0,0,0.08)';
+cx.lineWidth = 0.5;
+for(let r=0; r<=H; r++) { cx.beginPath(); cx.moveTo(0,r*T); cx.lineTo(W*T,r*T); cx.stroke(); }
+for(let c=0; c<=W; c++) { cx.beginPath(); cx.moveTo(c*T,0); cx.lineTo(c*T,H*T); cx.stroke(); }
+
+// === ETIQUETAS ===
+function label(text, col, row, color='rgba(0,0,0,0.75)') {
+  const x = col*T, y = row*T;
+  const lines = text.split('\n');
+  const pw = Math.max(...lines.map(l=>l.length))*5.5 + 6;
+  const ph = lines.length * 11 + 4;
+  cx.fillStyle = color;
+  cx.fillRect(x, y, pw, ph);
+  cx.fillStyle = 'white';
+  cx.font = 'bold 9px monospace';
+  cx.textAlign = 'left';
+  lines.forEach((l,i) => cx.fillText(l, x+3, y+10+i*11));
+}
+
+label('IES\nVallecas', 3, 7);
+label('Polideportivo\n+ Piscina', 25, 7);
+label('ESTADIO\nDE VALLECAS', 30, 18);
+label('MERCADO\nMUNICIPAL', 3, 34);
+label('PLAZA', 15, 25);
+label('Tu casa', 2, 11);
+label('Emilio', 10, 11);
+label('PARQUE', 6, 39);
+label('CASA\nDESAHUCIADA', 2, 42, 'rgba(180,30,10,0.85)');
+label('Depósitos', 25, 41);
+
+// Flechas de ruta
+cx.fillStyle = 'rgba(255,255,255,0.9)';
+cx.font = 'bold 9px monospace';
+cx.textAlign = 'center';
+cx.fillText('↑ RUTA NORTE', 22.5*T, 8);
+cx.fillText('↓ RUTA SUR', 22.5*T, H*T - 4);
+</script>
+</body>
+</html>
